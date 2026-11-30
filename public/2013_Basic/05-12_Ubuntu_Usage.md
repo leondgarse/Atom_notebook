@@ -228,6 +228,17 @@ summary: Large Ubuntu/shell grab-bag — common commands, environment, SSH, samb
 - -x 显示没有控制终端的进程状态，
 - -j 显示与作业有关的信息：会话ID、进程组ID、控制终端以及终端进程组ID
 - ps aux 与 ps -aux 是不同的命令， ps -aux 将试图打印用户名为“x”的进程，如果该用户不存在则执行ps aux命令，并输出一条警告信息，ps -axj等是同样的结果
+- 查找占用端口的进程，需要 `sudo` 才能看到其他用户的进程
+  ```sh
+  sudo lsof -i :8080              # 进程名 / PID / 用户 / 连接
+  sudo fuser -v 8080/tcp          # PID / 用户 / 命令
+  sudo ss -tulnp 'sport = :8080'  # users:(("name",pid=...)) 列已包含进程名和 PID
+
+  # 直接输出完整 ps 信息，lsof -t 只输出 PID，多个进程时全部列出
+  ps -fp $(sudo lsof -t -i :8080)
+  # 仅用 ss
+  ps -fp $(sudo ss -Htulnp 'sport = :8080' | grep -oP 'pid=\K\d+' | sort -u)
+  ```
 ## df / du / dd
 - df命令用于查看一级文件夹大小、使用比例、档案系统及其挂入点：
   ```bash
@@ -445,8 +456,8 @@ summary: Large Ubuntu/shell grab-bag — common commands, environment, SSH, samb
   ```
 - 将本地输出重定向到 SSH 远程文件
   ```sh
-  echo "Hello world" | ssh tdtest@192.168.0.83 "sh -c 'cat > foo'"
-  ssh tdtest@192.168.0.83 "cat foo"
+  echo "Hello world" | ssh <user>@<host> "sh -c 'cat > foo'"
+  ssh <user>@<host> "cat foo"
   # Hello world
   ```
 - ssh 转发 jupyter 端口 [How to run a jupyter notebook through a remote server on local machine?](https://stackoverflow.com/questions/69244218/how-to-run-a-jupyter-notebook-through-a-remote-server-on-local-machine)
@@ -459,6 +470,45 @@ jupyter notebook --no-browser --port=8080
 ssh -NfL 8080:localhost:8080 <REMOTE_USER>@<REMOTE_HOST>
 ```
 Then in your local browser go to: http://localhost:8080/
+- SSH 跳板机连接 ProxyJump，经 `<jump_user>@<jump_host>:<jump_port>` 跳转到内网 `<user>@<target_host>`
+  ```sh
+  ssh -J <jump_user>@<jump_host>:<jump_port> <user>@<target_host>
+
+  # OpenSSH < 7.3 没有 -J 时
+  ssh -o ProxyCommand="ssh -p <jump_port> -W %h:%p <jump_user>@<jump_host>" <user>@<target_host>
+  ```
+  写入 `~/.ssh/config` 后直接 `ssh target`，`scp` / `rsync` 同样经跳板机，如 `scp file target:~/`
+  ```sh
+  Host jumpbox
+      HostName <jump_host>
+      Port <jump_port>
+      User <jump_user>
+
+  Host target
+      HostName <target_host>
+      User <user>
+      ProxyJump jumpbox
+  ```
+- SSH config 端口映射，对应命令行的 `-L` / `-R` / `-D`，可写多行
+  ```sh
+  Host target
+      HostName <target_host>
+      User <user>
+      # 本地 8080 -> target 的 localhost:8080，同 ssh -L 8080:localhost:8080
+      LocalForward 8080 localhost:8080
+      LocalForward 6006 localhost:6006
+      # target 的 9000 -> 本地 3000，同 ssh -R 9000:localhost:3000
+      RemoteForward 9000 localhost:3000
+      # 本地 1080 作为 SOCKS 代理，同 ssh -D 1080
+      DynamicForward 1080
+      # 端口被占用时报错退出，而不是仅警告
+      ExitOnForwardFailure yes
+  ```
+  - `ssh target` 登录同时建立映射，`ssh -Nf target` 仅后台建立映射，不打开 shell
+  - config 中格式为空格分隔 `LocalForward 8080 localhost:8080`，不是 `-L` 的 `8080:localhost:8080`
+  - 目标地址中的 `localhost` 指远端机器，也可写成远端可访问的其他地址，如 `LocalForward 8888 <internal_ip>:80`
+  - 默认只监听本机，开放给局域网使用 `LocalForward 0.0.0.0:8080 localhost:8080`
+  - 不希望每次登录都映射时，可另建一个 `Host target-tunnel` 只用于映射
 ## SSH Q / A
 - Q: ssh: connect to host 127.0.0.1 port 22: Connection refused
   ```shell
