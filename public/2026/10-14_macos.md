@@ -85,18 +85,31 @@ summary: Moving from Ubuntu to macOS — keyboard shortcuts, Finder, input metho
 | Go to a typed path (like `Ctrl+L` in Nautilus) | `⌘⇧G` |
 | Copy full path of the selection | `⌥⌘C` |
 | Show hidden files | `⌘⇧.` |
-| Move to Trash | `⌘Backspace` |
+| Move to Trash | `⌘Backspace` (rebound to `⌘Delete` below) |
 | Quick Look preview | `Space` |
+| Search result → its folder, file selected | `⌘R` (Show in Enclosing Folder) |
 | Next / previous tab | `Ctrl+Tab` / `Ctrl+⇧Tab`, `⌘⇧]` / `⌘⇧[` |
 | Move files (cut and paste) | `⌘C`, then `⌥⌘V` in the target folder |
 | Icon / list view | `⌘1` / `⌘2` |
 | View options | `⌘J` |
 | Info / live Inspector (total size of a selection) | `⌘I` / `⌥⌘I` |
-| Preview pane (size, dates of the selection) | `⇧⌘P` |
+| Preview pane (size, dates of the selection) | `⇧⌘P`, also `⌘\` (below) |
 | Status bar / path bar | `⌘/` / `⌥⌘P` |
 
 - ⌘-click the window title for a menu of parent folders; dragging a file into the terminal pastes its escaped path.
 - Selected file size: the status bar only shows item count and free space. Use the preview pane, list view with the Size column (`⌘J` → "Calculate all sizes"), or `⌘J` → "Show item info" in icon view.
+- **Search the current folder by default**: Settings → Advanced → "When performing a search: Search the Current Folder", or `defaults write com.apple.finder FXDefaultSearchScope -string SCcf`. Results come from Spotlight and can show the audio title instead of the file name, and rename is unreliable there; `⌘R` jumps to the file in its folder. `Esc` only clears the search and loses the selection.
+- **`⌘Backspace` trashes the file while renaming**: the menu shortcut fires before the text field gets it. Move "Move to Trash" to `⌘Delete` (forward delete, the PC Delete key), so `⌘Backspace` in the rename box only deletes text:
+  ```sh
+  defaults write com.apple.finder NSUserKeyEquivalents -dict-add "Move to Trash" '@\U2326'
+  killall Finder
+  ```
+- **`⌘\` toggles the preview pane**: the View menu item is renamed between "Show Preview" and "Hide Preview", so bind both:
+  ```sh
+  defaults write com.apple.finder NSUserKeyEquivalents -dict-add "Show Preview" '@\\' "Hide Preview" '@\\'
+  killall Finder
+  ```
+- Mouse side buttons do nothing in Finder (Edge handles them itself); a Karabiner rule maps them to `⌘[` / `⌘]`, see [Karabiner-Elements](#Karabiner-Elements).
 - Icons on a grid: `⌘J` → Sort By "Snap to Grid" or "Name", then "Use as Defaults". One-off: right-click → Clean Up By → Name. The Desktop has its own `⌘J` settings.
 - Full path in the title bar and the path bar:
   ```sh
@@ -136,7 +149,7 @@ summary: Moving from Ubuntu to macOS — keyboard shortcuts, Finder, input metho
     "ignore": false
   }]
   ```
-  `/Library/Application Support/org.pqrs/Karabiner-Elements/bin/karabiner_cli --list-connected-devices` lists the ids.
+  `/Library/Application Support/org.pqrs/Karabiner-Elements/bin/karabiner_cli --list-connected-devices` lists the ids. Mice are not grabbed by default either: add a block with `"is_pointing_device": true` for any mouse used in `pointing_button` rules.
 - **Tap ⌘ alone → Mission Control** (like the Super key in GNOME); holding ⌘ with other keys is unchanged:
   ```json
   {
@@ -183,6 +196,16 @@ summary: Moving from Ubuntu to macOS — keyboard shortcuts, Finder, input metho
   }
   ```
   The `⌘V` manipulator must come first. Downside: `⌘X` while renaming a file copies the text instead of cutting it — Karabiner can't tell a text field from the file list.
+- **Mouse side buttons → back / forward in Finder**:
+  ```json
+  {
+    "type": "basic",
+    "from": {"pointing_button": "button4"},
+    "to": [{"key_code": "open_bracket", "modifiers": ["left_command"]}],
+    "conditions": [{"type": "frontmost_application_if", "bundle_identifiers": ["^com\\.apple\\.finder$"]}]
+  }
+  ```
+  Same with `button5` → `close_bracket`.
 - F-keys: Karabiner maps F1–F12 to Apple media actions (F5 = Dictation). Real F-keys: System Settings → Keyboard → Keyboard Shortcuts → Function Keys → "Use F1, F2, etc. keys as standard function keys". Dictation's own shortcut: Keyboard → Dictation → Shortcut. Karabiner → EventViewer shows what a key really sends.
 ***
 

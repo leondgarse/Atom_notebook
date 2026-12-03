@@ -1,6 +1,6 @@
 ---
-tags: [shell-tools, shell, awk, sed]
-summary: Shell text-processing commands — find, grep, awk (variables, regex, functions), sed, cut, wc and other utilities.
+tags: [shell-tools, shell, awk, sed, rsync]
+summary: Shell text-processing commands — find, grep, awk (variables, regex, functions), sed, cut, wc, rsync and other utilities.
 ---
 # ___2017 - 01 - 17 shell 流处理命令___
 ***
@@ -52,6 +52,13 @@ summary: Shell text-processing commands — find, grep, awk (variables, regex, f
   	- [Example expect file(exp_timeout.sh)](#example-expect-fileexptimeoutsh)
   - [xargs](#xargs)
   	- [FOO](#foo)
+  - [rsync](#rsync)
+  	- [rsync 基本用法](#rsync-基本用法)
+  	- [rsync 常用参数](#rsync-常用参数)
+  	- [rsync SRC 末尾的 /](#rsync-src-末尾的)
+  	- [rsync 通过 ssh config 连接远程主机](#rsync-通过-ssh-config-连接远程主机)
+  	- [macOS GNU rsync 与 openrsync](#macos-gnu-rsync-与-openrsync)
+  	- [Rsyncfrom Rsyncto zsh 函数](#rsyncfrom-rsyncto-zsh-函数)
 
   <!-- /TOC -->
 ***
@@ -61,17 +68,6 @@ summary: Shell text-processing commands — find, grep, awk (variables, regex, f
 - 比较两个排序后的文件内容 **comm**
 - **dirname** 获取文件夹名，**basename** 获取文件名，**pwd** 获取当前文件夹名
 - **set -o vi** 将整个命令状态设置为 VI 编辑器
-- **rsync** [rsync详解之exclude排除文件](http://wanwentao.blog.51cto.com/2406488/582432/) [Is there a way to continue broken scp (secure copy) command process in Linux](https://stackoverflow.com/questions/20860896/is-there-a-way-to-continue-broken-scp-secure-copy-command-process-in-linux)
-  ```shell
-  rsync -arv --exclude "/home/ben/.ccache:/home/ben/build" /home/ben /media/ben/thumbdrive/
-  rsync -arv --exclude=.ccache --exclude=build /home/ben /media/ben/thumbdrive/
-  rsync -arv --exclude={.ccache,build} /home/ben /media/ben/thumbdrive/
-
-  rsync --progress -avhe ssh /home/ben 192.168.0.1:/home/
-
-  rsync --partial --progress --rsh=ssh local_file user@host:remote_file
-  rsync -P -e "ssh -p 222" SRC DEST  # 注意双引号
-  ```
 ## grep sed awk 查找字符串
 ```shell
 $ grep -n root /etc/passwd
@@ -1354,11 +1350,131 @@ foo
     ```
 ***
 
+# rsync
+## rsync 基本用法
+- **Links:** [Is there a way to continue broken scp (secure copy) command process in Linux](https://stackoverflow.com/questions/20860896/is-there-a-way-to-continue-broken-scp-secure-copy-command-process-in-linux)
+- **示例**
+  ```sh
+  rsync -arv --exclude "/home/ben/.ccache:/home/ben/build" /home/ben /media/ben/thumbdrive/
+  rsync -arv --exclude=.ccache --exclude=build /home/ben /media/ben/thumbdrive/
+  rsync -arv --exclude={.ccache,build} /home/ben /media/ben/thumbdrive/
+
+  rsync --progress -avhe ssh /home/ben 192.168.0.1:/home/
+
+  rsync --partial --progress --rsh=ssh local_file user@host:remote_file
+  rsync -P -e "ssh -p 222" SRC DEST  # 注意双引号
+  ```
+## rsync 常用参数
+
+| Option | Meaning |
+| --- | --- |
+| `-r` | recursive |
+| `-l` / `-t` | copy symlinks as symlinks / keep modification times |
+| `-a` | archive = `-rlptgoD`: also perms, group, owner, devices |
+| `-P` | `--partial --progress`: keep half-sent files, so a rerun resumes |
+| `-v` / `-h` | verbose / human-readable numbers |
+| `-z` | compress on the wire (useful on slow links, wasteful on LAN) |
+| `-n`, `--dry-run` | show what would be sent, change nothing |
+| `--delete` | delete files in DEST that are not in SRC (mirror). Try with `-n` first |
+| `--exclude=PAT`, `--exclude-from=FILE` | skip matching paths |
+| `-e "ssh -p 222"` | remote shell command; not needed when the host is in `~/.ssh/config` |
+
+- **`-r` alone does not keep mtimes.** The default quick check compares size + mtime, so every rerun re-reads every file and the copies get new timestamps. Use `-rlt` (or `-a`).
+- **`-rlt` vs `-a`:** between machines with different users / umasks, `-rlt` avoids copying owner, group and permission bits; `-a` is right for backups on the same machine.
+## rsync SRC 末尾的 /
+
+```sh
+rsync -rlt dir  host:backup/   # -> host:backup/dir/...
+rsync -rlt dir/ host:backup/   # -> host:backup/...   (contents of dir)
+```
+- A trailing slash on DEST makes no difference.
+- A remote path without a leading `/` or `~` is relative to the remote home; `host:` alone is the remote home.
+## rsync 通过 ssh config 连接远程主机
+- rsync runs `ssh` underneath, so a `Host` block supplies user, port and key. Then `-e "ssh -p ..."` / `-e "ssh -i key.pem"` and `user@ip` are not needed:
+  ```sh
+  # ~/.ssh/config
+  Host myserver
+    HostName 203.0.113.10
+    User me
+    Port 7022
+    IdentityFile ~/.ssh/id_rsa_myserver
+    IdentitiesOnly yes
+  ```
+  ```sh
+  rsync -P -rlt foo.py myserver:workspace/
+  rsync -P -rlt myserver:workspace/out/ ./out/
+  ```
+- `IdentitiesOnly yes` stops ssh from offering every key in the agent first, which can hit the server's `MaxAuthTries`.
+## macOS GNU rsync 与 openrsync
+- macOS ships `openrsync` as `/usr/bin/rsync`; it lacks some options and behaves differently. Install GNU rsync with `brew install rsync` and make sure `/opt/homebrew/bin` comes first in `PATH`:
+  ```sh
+  which rsync      # /opt/homebrew/bin/rsync
+  rsync --version  # rsync  version 3.x ...
+  ```
+## Rsyncfrom Rsyncto zsh 函数
+- Sync the current directory, or some files in it, with the same path relative to `$HOME` on a remote host. `<host>` is any `~/.ssh/config` alias; option arguments (`-*`) are passed through to rsync.
+  ```sh
+  cd ~/workspace/proj
+  Rsyncto myserver                    # ./ -> myserver:workspace/proj/
+  Rsyncto myserver a.py b.py --dry-run
+  Rsyncfrom myserver out --exclude='*.ckpt'   # myserver:workspace/proj/out -> ./out
+  ```
+- In `~/.zshrc`:
+  ```sh
+  # Usage: Rsyncfrom <host> [file ...] [--exclude=foo ...] [--dry-run]
+  #        Rsyncto   <host> [file ...] [--exclude=foo ...] [--dry-run]
+  _rsync_rel() {
+      if [ "$PWD" = "$HOME" ]; then
+          printf ''
+      elif [ "${PWD#"$HOME"/}" != "$PWD" ]; then
+          printf '%s/' "${PWD#"$HOME"/}"
+      else
+          echo "rsync helper: $PWD is outside \$HOME, refusing" >&2
+          return 1
+      fi
+  }
+
+  Rsyncfrom() {
+      [ $# -ge 1 ] || { echo "Usage: Rsyncfrom <host> [file ...] [rsync opts]" >&2; return 1; }
+      local host="$1"; shift
+      local rel; rel="$(_rsync_rel)" || return 1
+      local opts=() files=() a
+      for a in "$@"; do
+          case "$a" in
+              -*) opts+=("$a") ;;
+              *)  files+=("$host:$rel$a") ;;
+          esac
+      done
+      [ ${#files[@]} -eq 0 ] && files=("$host:$rel")
+      rsync -P -rlt "${opts[@]}" "${files[@]}" ./
+  }
+
+  Rsyncto() {
+      [ $# -ge 1 ] || { echo "Usage: Rsyncto <host> [file ...] [rsync opts]" >&2; return 1; }
+      local host="$1"; shift
+      local rel; rel="$(_rsync_rel)" || return 1
+      local opts=() files=() a
+      for a in "$@"; do
+          case "$a" in
+              -*) opts+=("$a") ;;
+              *)  files+=("$a") ;;
+          esac
+      done
+      [ ${#files[@]} -eq 0 ] && files=(./)
+      rsync -P -rlt "${opts[@]}" "${files[@]}" "$host:$rel"
+  }
+
+  # Tab-complete <host> from ~/.ssh/config, then local files
+  _Rsync_comp() { _arguments '1:host:_ssh_hosts' '*:file:_files'; }
+  (( $+functions[compdef] )) && compdef _Rsync_comp Rsyncfrom Rsyncto
+  ```
+***
+
 <!-- related -->
 # Related
 - [Shell script](01-04_Shell_script.md)
+- [macOS](../2026/10-14_macos.md)
 - [Vim使用](../2013_Basic/05-12_Vim使用.md)
-- [Shortcuts for Atom (text editor) 1.0 (win/en](07-07_atom_usage.md)
 - [git](01-12_git.md)
 - [Ubuntu 使用与 shell 命令](../2013_Basic/05-12_Ubuntu_Usage.md)
 ***

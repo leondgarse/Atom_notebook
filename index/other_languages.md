@@ -31,7 +31,7 @@ Back to [all indexes](README.md).
 - **[R语言基础](../public/2017/07-30_R语言基础.md)** (2017-07-30) — R language basics — vectors and arithmetic, indexing, object modes and attributes, factors, arrays and matrices.
   - [R基本使用](../public/2017/07-30_R语言基础.md#r基本使用) · [向量与算术运算](../public/2017/07-30_R语言基础.md#向量与算术运算) · [对象的模式和属性](../public/2017/07-30_R语言基础.md#对象的模式和属性) · [有序因子和无序因子 factor](../public/2017/07-30_R语言基础.md#有序因子和无序因子%20factor) · [数组和矩阵](../public/2017/07-30_R语言基础.md#数组和矩阵)
 - **[Flutter](../public/2026/03-09_flutter.md)** (2026-03-09) — Flutter SDK install and basic project commands.
-  - [Install](../public/2026/03-09_flutter.md#install)
+  - [Basic](../public/2026/03-09_flutter.md#basic) · [Install](../public/2026/03-09_flutter.md#install) · [Issues](../public/2026/03-09_flutter.md#issues)
 - **[Typescript](../public/2026/10-10_typescript.md)** (2026-10-10) — Node/TypeScript toolchain — fnm, npm/pnpm/Yarn, corepack, project setup, hello world, modern JS and the TS handbook.
   - [Node and TypeScript Toolchain](../public/2026/10-10_typescript.md#Node%20and%20TypeScript%20Toolchain) · [Concepts](../public/2026/10-10_typescript.md#concepts) · [Environment setup](../public/2026/10-10_typescript.md#Environment%20setup) · [Package manager comparison](../public/2026/10-10_typescript.md#Package%20manager%20comparison) · [Routine maintenance](../public/2026/10-10_typescript.md#Routine%20maintenance) · [Verification](../public/2026/10-10_typescript.md#verification) · [Full tear down](../public/2026/10-10_typescript.md#Full%20tear%20down) · [Hello World](../public/2026/10-10_typescript.md#Hello%20World)
 

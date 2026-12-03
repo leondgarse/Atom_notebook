@@ -131,6 +131,6 @@ summary: Obsidian setup on macOS and Linux — hub vault of symlinks, per-vault 
 - [Shortcuts for Atom (text editor) 1.0 (win/en](../2017/07-07_atom_usage.md)
 - [macOS](10-14_macos.md)
 - [Vim使用](../2013_Basic/05-12_Vim使用.md)
-- [Ubuntu 使用与 shell 命令](../2013_Basic/05-12_Ubuntu_Usage.md)
+- [shell 流处理命令](../2017/01-17_shell流处理命令.md)
 ***
 <!-- /related -->

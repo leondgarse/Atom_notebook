@@ -6773,7 +6773,7 @@ plt.tight_layout()
 - [eva02](../2023/04-25_eva02.md)
 - [ImageNet Basic](10-14_imagenet_basic.md)
 - [mamba](../2024/09-2_mamba.md)
-- [deepmad](../2023/07-09_deepmad.md)
 - [ImageNet Train](../2022/01-09_imagenet_train.md)
+- [deepmad](../2023/07-09_deepmad.md)
 ***
 <!-- /related -->

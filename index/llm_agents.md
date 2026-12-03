@@ -16,8 +16,8 @@ Back to [all indexes](README.md).
 
 - **[vllm](../public/2025/07-05_vllm.md)** (2025-07-05) — vLLM architecture (EngineCore, executor, KV cache, scheduler, prefix caching), vLLM Ascend, offline inference.
   - [vLLM](../public/2025/07-05_vllm.md#__vLLM__) · [vLLM 架构](../public/2025/07-05_vllm.md#vLLM%20架构) · [VLLM Ascend](../public/2025/07-05_vllm.md#VLLM%20Ascend) · [Offline inference](../public/2025/07-05_vllm.md#Offline%20inference)
-- **[Llama.cpp](../public/2026/02-01_llama_cpp.md)** (2026-02-01) — llama.cpp build and usage, Qwen agent deployment, Ollama.
-  - [References](../public/2026/02-01_llama_cpp.md#references) · [Build CPU or GPU](../public/2026/02-01_llama_cpp.md#Build%20CPU%20or%20GPU) · [Basic guide](../public/2026/02-01_llama_cpp.md#Basic%20guide) · [Qwen agent](../public/2026/02-01_llama_cpp.md#Qwen%20agent) · [Ollama](../public/2026/02-01_llama_cpp.md#ollama)
+- **[Llama.cpp](../public/2026/02-01_llama_cpp.md)** (2026-02-01) — llama.cpp build and usage, router mode as a systemd service, reasoning and vision notes, a local model comparison (Nov 2026), Qwen agent deployment, Ollama.
+  - [References](../public/2026/02-01_llama_cpp.md#references) · [Build CPU or GPU](../public/2026/02-01_llama_cpp.md#Build%20CPU%20or%20GPU) · [Basic guide](../public/2026/02-01_llama_cpp.md#Basic%20guide) · [Router mode](../public/2026/02-01_llama_cpp.md#Router%20mode) · [Qwen agent](../public/2026/02-01_llama_cpp.md#Qwen%20agent) · [Ollama](../public/2026/02-01_llama_cpp.md#ollama)
 - **[server chat](../public/2026/03-11_server_chat.md)** (2026-03-11) — Repositories for a self-hosted server chat setup.
 
 ## Agents & tools

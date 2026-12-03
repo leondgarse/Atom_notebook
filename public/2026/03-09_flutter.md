@@ -67,6 +67,7 @@ PASSWORD=123456
 keytool -genkey -v -keystore /home/leondgarse/upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 \
 -alias upload -storepass $PASSWORD -keypass $PASSWORD -dname "CN=ServerChat, O=MobileCoder, C=US"
 ```
+
 <!-- related -->
 # Related
 - [Go Basic](../2019/12-24_go_basic.md)
